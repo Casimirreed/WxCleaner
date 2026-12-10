@@ -121,3 +121,29 @@ WxCleaner uses SLF4J with Logback (JSON format in production).
 ### Correlation ID
 Every request carries `X-Request-ID` — propagates through logs via MDC.
 Log format: `2026-01-15 10:30:00 INFO  [req-a1b2] com.example.Service - Processed item id=42`
+
+
+## Pagination
+
+All list endpoints support cursor-based pagination.
+
+### Request
+```http
+GET /api/v1/items?limit=20&cursor=eyJpZCI6IjQyIn0
+```
+
+### Response
+```json
+{
+  "items": [...],
+  "nextCursor": "eyJpZCI6IjYyIn0",
+  "hasMore": true
+}
+```
+
+### Rules
+- `limit`: 1–100, default 20
+- `cursor`: opaque string — do not parse
+- Iterate while `hasMore: true`, passing `nextCursor` as next request's `cursor`
+
+Offset pagination is **deprecated** — use cursor.
